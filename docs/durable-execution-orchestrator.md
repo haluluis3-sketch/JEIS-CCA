@@ -1,0 +1,9 @@
+# Durable Execution Orchestrator v0.1
+
+`runtime.durable_execution.DurableExecutionOrchestrator` requires an `AtomicUTCStore` and enqueues typed actions only after UTC is in EXECUTION with APPROVED decision, authorized execution, READY evidence and VERIFIED claims. Enqueue and UTC authorization snapshot binding occur in one SQLite `BEGIN IMMEDIATE` transaction. A stable idempotency key is unique per action. It does **not** automatically enqueue in the same transaction as the earlier reviewer approval; a caller must enqueue after authorization. Therefore a crash between approval and enqueue still needs an application-level reconciliation step.
+
+Workers atomically claim PENDING rows using UUID lease tokens and attempt counters, dispatch outside the transaction, then acknowledge SUCCEEDED or schedule a retry with exponential delay (1, 2, 4... up to 60 seconds). `reconcile()` returns expired LEASED rows to PENDING or DEAD after `max_attempts`. Stale worker acknowledgements are rejected. `inject='before_dispatch'` and `inject='after_dispatch'` exercise crash windows.
+
+**Delivery semantics:** at least once. If the adapter executes successfully and the worker crashes before acknowledgement, the action will be retried. To avoid duplicate external side effects, the adapter MUST persistently deduplicate the supplied `idempotency_key`. The included test adapter uses its own SQLite database to model that behavior. No arbitrary command executor or production external provider is included. Run `python -m unittest discover -s tests -p 'test_durable_execution.py' -v`.
+
+Production gaps: transactional approval+enqueue in one commit, provider-side idempotency contracts, cancellation/revocation after enqueue, fencing at the external provider, multi-host central DB, metrics and dead-letter operations. A local SQLite outbox is not a distributed exactly-once guarantee.
