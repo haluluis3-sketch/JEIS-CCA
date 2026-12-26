@@ -12,7 +12,20 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout branch ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
+      - name: Verify checked-out commit
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          echo "Checked out: $ACTUAL_SHA"
+          echo "Expected:    $EXPECTED_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -40,12 +53,10 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: Download evidence from successful test job
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: jeis-ci-evidence
           path: ci-evidence/
-      - name: Attest JUnit report
-        uses: actions/attest@v4
+      - uses: actions/attest@v4
         with:
           subject-path: ci-evidence/tests.xml
