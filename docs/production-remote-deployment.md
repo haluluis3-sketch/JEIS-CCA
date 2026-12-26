@@ -1,0 +1,9 @@
+# JEIS Remote Trust Deployment Scaffold v0.1
+
+This is **deployment scaffolding**, not a production deployment. `server_context` enforces mTLS with trusted CA and mandatory client certificate; `client_context` validates server hostname and CA. `serve` exposes `/v1/synchronize` and `/v1/execute` over HTTPS, with a 64 KiB request cap. `post_envelope` enforces HTTPS and explicit timeout. Certificates and private keys must be provisioned outside the repository. A production deployment must bind client certificate identity to authorized provider operations, add rate limits and structured audit logs, and isolate the service behind an ingress policy.
+
+`KMSCapabilityIssuer` accepts an injected nonexportable Ed25519 signer (`sign(bytes)->64-byte signature`). This is a **KMS integration contract only**. No cloud KMS implementation or credentials are supplied. Verify that the selected KMS/HSM supports Ed25519 signing, or explicitly version/migrate the existing Ed25519 protocol to an algorithm it supports; never silently substitute ECDSA signatures.
+
+`S3ObjectLockAnchor` sends audit checkpoints using `put_object` with ObjectLockMode COMPLIANCE, a configurable retention period (default 365 days), and SHA-256 checksum, and requires a returned VersionId. Bucket versioning and Object Lock must already be enabled, with independent IAM roles and retention verification. No real bucket is configured or tested; a mocked client is used in unit tests.
+
+Run `python -m unittest discover -s tests -p 'test_remote_deployment.py' -v`. The current suite tests the signer interface, Object Lock request shape, HTTPS-only enforcement, and connection refusal. It does **not** yet prove a live mTLS handshake, cert rotation, network partitions, cloud KMS or immutable retention. Do not mark production-ready without these integration tests and deployment credentials.
