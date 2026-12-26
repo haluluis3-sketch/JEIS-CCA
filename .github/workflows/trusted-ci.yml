@@ -12,17 +12,19 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Checkout branch ref
-        uses: actions/checkout@v4
+      - name: Checkout SHA-256-compatible repository
+        uses: actions/checkout@v6.0.3
         with:
           ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 0
-      - name: Verify checked-out commit
+      - name: Verify checked-out commit and object format
         shell: bash
         env:
           EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
           ACTUAL_SHA="$(git rev-parse HEAD)"
+          FORMAT="$(git rev-parse --show-object-format)"
+          echo "Git object format: $FORMAT"
           echo "Checked out: $ACTUAL_SHA"
           echo "Expected:    $EXPECTED_SHA"
           test "$ACTUAL_SHA" = "$EXPECTED_SHA"
