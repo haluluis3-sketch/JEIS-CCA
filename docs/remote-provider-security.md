@@ -1,0 +1,7 @@
+# Remote Provider Security Protocol v0.1
+
+This is a reference **separate-database** protocol, not a deployed network provider. `sign_message` signs canonical JSON with Ed25519. `RemoteProvider` verifies signed execution capabilities bound to audience, task ID, commit, strategy, action, idempotency key, fencing generation, revocation epoch, and short expiry. The provider stores effects and highest fencing generation in its own SQLite database, using `BEGIN IMMEDIATE` for atomic deduplication. `synchronize` accepts signed monotonically increasing revocation snapshots with a bounded freshness window (default 30 seconds). Missing/stale revocation state blocks effects; epoch mismatch and revoked tasks are rejected.
+
+`ImmutableAnchorSink` publishes signed audit checkpoints through a caller-supplied `put_once(key, bytes)` interface. The interface requires independent immutable storage, but **no AWS S3 Object Lock, Azure immutable Blob, or remote WORM service is configured or verified**. Use a real write-once provider and independently managed signing key before production.
+
+Run `python -m unittest discover -s tests -p 'test_remote_provider.py' -v`. The tests use two trust domains conceptually but do not exercise network authentication, transport security, provider compromise, cross-service clock drift, or live revocation propagation. A revoked task may execute until a signed revocation update reaches the provider or its current snapshot expires. The protocol is fail-closed after expiry, not instant revocation. Never expose private signing keys to AI agents.
