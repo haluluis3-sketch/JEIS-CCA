@@ -19,3 +19,9 @@ class Tests(unittest.TestCase):
         u,e=fixture(); e['tests_run']=0; self.assertTrue(bind(u,e,REPORT))
     def test_attestation_required(self): self.assertTrue(bind(*fixture(),REPORT,require_attestation=True,attested=False))
     def test_attestation_verified(self): self.assertEqual(bind(*fixture(),REPORT,require_attestation=True,attested=True),[])
+    def test_skipped_report_rejected(self):
+        raw=b'<testsuite tests="1" skipped="1"><testcase name="skip"><skipped/></testcase></testsuite>'
+        u,e=fixture(); e['report_sha256']=hashlib.sha256(raw).hexdigest()
+        self.assertTrue(bind(u,e,raw))
+    def test_count_mismatch_rejected(self):
+        u,e=fixture(); e['tests_run']=2; self.assertTrue(bind(u,e,REPORT))
