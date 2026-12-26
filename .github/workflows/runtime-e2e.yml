@@ -1,0 +1,20 @@
+name: Runtime E2E validation
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validation dependencies
+        run: python -m pip install -r requirements-validation.txt
+      - name: Runtime integration and failure injection
+        run: python -m unittest discover -s tests -p 'test_runtime_e2e.py' -v
