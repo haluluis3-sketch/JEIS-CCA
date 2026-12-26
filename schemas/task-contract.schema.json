@@ -1,0 +1,27 @@
+{
+  "$schema": "https://<scrubbed-url-domain>/draft/2020-12/schema",
+  "$id": "https://<scrubbed-url-domain>/haluluis3-sketch/JEIS-CCA/blob/main/schemas/task-contract.schema.json",
+  "title": "JEIS Universal Task Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "objective", "scope", "context", "evidence", "decision", "execution", "verification", "lifecycle"],
+  "properties": {
+    "contract_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "minLength": 1},
+    "objective": {"type": "object", "additionalProperties": false, "required": ["request", "expected_outcome", "acceptance_criteria"], "properties": {"request": {"type": "string", "minLength": 1}, "expected_outcome": {"type": "string", "minLength": 1}, "acceptance_criteria": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/criterion"}}}},
+    "scope": {"type": "object", "additionalProperties": false, "required": ["allowed", "excluded", "constraints"], "properties": {"allowed": {"type": "array", "items": {"type": "string"}}, "excluded": {"type": "array", "items": {"type": "string"}}, "constraints": {"type": "array", "items": {"$ref": "#/$defs/constraint"}}}},
+    "context": {"type": "object", "additionalProperties": false, "required": ["environment", "source_revision", "unknowns"], "properties": {"environment": {"type": "object", "additionalProperties": {"type": ["string", "number", "boolean", "null"]}}, "source_revision": {"type": ["string", "null"]}, "unknowns": {"type": "array", "items": {"type": "string"}}}},
+    "evidence": {"type": "object", "additionalProperties": false, "required": ["claims", "sufficiency"], "properties": {"claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}}, "sufficiency": {"enum": ["NOT_EVALUATED", "READY", "INVESTIGATE", "BLOCKED"]}}},
+    "decision": {"type": "object", "additionalProperties": false, "required": ["status", "strategy", "rationale", "risks"], "properties": {"status": {"enum": ["PENDING", "APPROVED", "REJECTED", "BLOCKED"]}, "strategy": {"type": ["string", "null"]}, "rationale": {"type": "string"}, "risks": {"type": "array", "items": {"type": "string"}}}},
+    "execution": {"type": "object", "additionalProperties": false, "required": ["status", "authorized", "changes"], "properties": {"status": {"enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "FAILED", "BLOCKED"]}, "authorized": {"type": "boolean"}, "changes": {"type": "array", "items": {"type": "string"}}}},
+    "verification": {"type": "object", "additionalProperties": false, "required": ["status", "checks"], "properties": {"status": {"enum": ["NOT_RUN", "PASSED", "FAILED", "PARTIAL", "BLOCKED"]}, "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}}}},
+    "lifecycle": {"type": "object", "additionalProperties": false, "required": ["state", "revision", "events"], "properties": {"state": {"enum": ["INTAKE", "CONTEXT", "RESEARCH", "EVIDENCE_GATE", "DECISION", "EXECUTION", "VERIFICATION", "REPORT", "BLOCKED", "COMPLETE"]}, "revision": {"type": "integer", "minimum": 0}, "events": {"type": "array", "items": {"$ref": "#/$defs/event"}}}}
+  },
+  "$defs": {
+    "criterion": {"type": "object", "additionalProperties": false, "required": ["id", "description", "method"], "properties": {"id": {"type": "string", "minLength": 1}, "description": {"type": "string", "minLength": 1}, "method": {"type": "string", "minLength": 1}}},
+    "constraint": {"type": "object", "additionalProperties": false, "required": ["rule", "severity"], "properties": {"rule": {"type": "string", "minLength": 1}, "severity": {"enum": ["HARD", "SOFT"]}}},
+    "claim": {"type": "object", "additionalProperties": false, "required": ["id", "statement", "status", "sources", "applicability"], "properties": {"id": {"type": "string"}, "statement": {"type": "string"}, "status": {"enum": ["UNVERIFIED", "SUPPORTED", "VERIFIED", "CONTRADICTED", "REJECTED", "STALE"]}, "sources": {"type": "array", "items": {"type": "string"}}, "applicability": {"type": "string"}}},
+    "check": {"type": "object", "additionalProperties": false, "required": ["criterion_id", "result", "evidence_ref"], "properties": {"criterion_id": {"type": "string"}, "result": {"enum": ["NOT_RUN", "PASS", "FAIL", "BLOCKED"]}, "evidence_ref": {"type": ["string", "null"]}}},
+    "event": {"type": "object", "additionalProperties": false, "required": ["from", "to", "reason"], "properties": {"from": {"type": ["string", "null"]}, "to": {"type": "string"}, "reason": {"type": "string"}}}
+  }
+}

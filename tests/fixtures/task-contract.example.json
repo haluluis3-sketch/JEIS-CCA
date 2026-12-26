@@ -1,0 +1,12 @@
+{
+  "contract_version": "1.0.0",
+  "task_id": "EXAMPLE-001",
+  "objective": {"request": "Investigate a repository build failure", "expected_outcome": "Identify a supported cause and a safe next step", "acceptance_criteria": [{"id": "AC-1", "description": "Report evidence for the observed failure", "method": "inspect build log"}]},
+  "scope": {"allowed": ["read repository", "inspect build logs"], "excluded": ["production deployment"], "constraints": [{"rule": "No code changes without approval", "severity": "HARD"}]},
+  "context": {"environment": {"platform": "unknown"}, "source_revision": null, "unknowns": ["target commit", "build log"]},
+  "evidence": {"claims": [], "sufficiency": "INVESTIGATE"},
+  "decision": {"status": "PENDING", "strategy": null, "rationale": "Missing build log", "risks": []},
+  "execution": {"status": "NOT_STARTED", "authorized": false, "changes": []},
+  "verification": {"status": "NOT_RUN", "checks": [{"criterion_id": "AC-1", "result": "NOT_RUN", "evidence_ref": null}]},
+  "lifecycle": {"state": "CONTEXT", "revision": 0, "events": [{"from": null, "to": "INTAKE", "reason": "Task received"}, {"from": "INTAKE", "to": "CONTEXT", "reason": "Inspect prerequisites"}]}
+}
