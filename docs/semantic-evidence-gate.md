@@ -1,0 +1,7 @@
+# Semantic Evidence Gate v0.1
+
+The EVE literal-presence `SUPPORTED` verdict is **not** sufficient to authorize implementation. `RuntimeController.approve` and transitions to `EXECUTION` now require a short-lived HMAC-SHA256 semantic approval certificate, an independent `authorized=True` caller assertion, `READY` evidence, and all claims marked `VERIFIED` with source references and applicability. The certificate binds task ID, exact repository commit, strategy, claim IDs, purpose `implementation`, reviewer, and a maximum one-hour validity window. Missing key, invalid signature, changed commit, expired certificate, or unverified claims fail closed. EVE cannot set `VERIFIED` through ordinary proposals.
+
+**Important:** A certificate is only as trustworthy as its issuer and signing-key custody. This repository does not yet implement a trusted issuer, authenticated reviewer identity, provenance-to-claim verification, replay prevention, or real user authorization. Never embed the HMAC key in a skill, repository, or AI prompt. The `authorized=True` flag alone is not authentication. With no trusted issuer configured, production implementation remains blocked by design.
+
+The validator is deterministic and checks the certificate; it does not perform semantic reasoning. A future trusted review service must evaluate the actual API, version, behavior, tests and causal evidence before issuing a certificate. Tests: `python -m unittest discover -s tests -p 'test_semantic_gate.py' -v`.
