@@ -26,6 +26,7 @@ jobs:
           echo "Checked out: $ACTUAL_SHA"
           echo "Expected:    $EXPECTED_SHA"
           test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          echo "JEIS_SOURCE_SHA=$ACTUAL_SHA" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

@@ -28,9 +28,9 @@ for case,reason in result.skipped:
     ET.SubElement(node,'skipped').text=reason
 raw=ET.tostring(xml,encoding='utf-8',xml_declaration=True)
 (output/'tests.xml').write_bytes(raw)
-sha=os.environ.get('GITHUB_SHA','')
+sha=os.environ.get('JEIS_SOURCE_SHA',os.environ.get('GITHUB_SHA',''))
 metadata={'version':1,'repository':os.environ.get('GITHUB_REPOSITORY',''), 'commit':sha,
-          'run_id':int(os.environ.get('GITHUB_RUN_ID','0')),'conclusion':'success' if result.wasSuccessful() and count>0 else 'failure',
+          'run_id':int(os.environ.get('GITHUB_RUN_ID','0')),'conclusion':'success' if result.wasSuccessful() and count>0 and skips==0 else 'failure',
           'tests_run':count,'report_sha256':hashlib.sha256(raw).hexdigest()}
 (output/'ci-evidence.json').write_text(json.dumps(metadata,indent=2)+'\n')
 utc=json.loads((root/'tests/fixtures/task-contract.example.json').read_text())
