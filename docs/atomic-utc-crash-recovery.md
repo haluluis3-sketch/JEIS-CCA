@@ -1,0 +1,9 @@
+# Atomic UTC Transaction and Crash Recovery v0.1
+
+`runtime.atomic_utc.AtomicUTCStore` implements the ContractStore `create`, `read`, and `update` interface backed by one SQLite database. Configure the RuntimeController with this store, rather than a JSON-file ContractStore, for the atomic approval path. The new `approve_and_execute` method validates an Ed25519 reviewer decision and the issuer HMAC semantic certificate, promotes supported claims, records APPROVED and EXECUTION, increments the UTC revision once, and stores a unique replay token plus idempotent response **inside one BEGIN IMMEDIATE transaction**.
+
+SQLite WAL, `synchronous=FULL`, UNIQUE request/token constraints, and a persisted response provide durable single-database commit and retry after lost responses. The same `request_id` plus signed review returns the original result; a different request ID with the same signed review is rejected. `inject='before_commit'` rolls back all changes. `inject='after_commit'` simulates a lost response after commit, recoverable by retrying the same request ID.
+
+Run `python -m unittest discover -s tests -p 'test_atomic_utc.py' -v`. The tests exercise SIA -> EVE -> provisional ARDE -> signed reviewer -> atomic UTC execution, forged review, missing review, hard constraints, stale commit/revision, replay, idempotency key collision, and before/after commit failures.
+
+**Boundary:** This is a new opt-in SQLite backend; existing JSON contracts are not migrated automatically. It does not make external code execution, GitHub Actions, or external side effects atomic. For multi-host deployment use a central database and independent reviewer authentication. Do not expose the store's privileged `approve_and_execute` API to untrusted engine code. Keep signing keys out of the repository. A crash-injection exception is not a hardware power-loss test.
