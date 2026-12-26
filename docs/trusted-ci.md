@@ -1,0 +1,9 @@
+# Trusted CI Evidence Integration v0.1
+
+GitHub Actions runs tests, writes `ci-evidence/tests.xml`, binds its SHA-256 to `ci-evidence/ci-evidence.json` (repository, commit SHA, run ID, test count), and generates a UTC copy whose `context.source_revision` matches the CI commit. The binding checker rejects mismatched hashes, revisions, failed runs and zero tests. This is a **CI evidence attachment**, not a UTC task completion claim.
+
+On eligible public repositories and non-PR runs, `actions/attest@v4` signs the JUnit artifact. Consumers can download `jeis-ci-evidence`, then use `gh attestation verify ci-evidence/tests.xml --repo OWNER/REPO --signer-workflow OWNER/REPO/.github/workflows/trusted-ci.yml` and `python scripts/trusted_ci.py --utc ci-evidence/utc-bound.json --evidence ci-evidence/ci-evidence.json --report ci-evidence/tests.xml --require-attestation` (GitHub CLI authenticated). A valid signature binds the artifact to the signer workflow; the UTC commit must also match the expected target commit independently.
+
+GitHub artifact attestations are not available for private repositories on Free/Pro/Team plans; private/internal repositories require Enterprise Cloud eligibility. In that case the workflow uploads unsigned evidence and the validator must NOT report it as cryptographically trusted. PRs intentionally skip attestation. `GITHUB_TOKEN` is limited to job-required permissions. Do not promote a self-reported JSON success to trusted proof without checking the signed artifact and independent GitHub run metadata.
+
+Limitations: JUnit report generation uses unittest result aggregates and placeholder names for passing cases; it is not a per-test audit log. The binder checks hash and metadata consistency, not remote run identity. GitHub API run-status verification, exact commit comparison to a separately trusted expected SHA, immutable evidence retention, and signed UTC statements are future work.
